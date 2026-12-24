@@ -4,7 +4,7 @@ macOS向けのzsh、Git、miseの共通設定です。初回はHomebrewで開発
 
 ## 新しいMacで使う
 
-[Homebrew](https://brew.sh/ja/) を導入し、`brew --version` と `git --version` が通ることを確認します。貸与端末では会社の利用ルールに従い、このリポジトリを読めるアカウントで認証してください。
+[Homebrew](https://brew.sh/ja/) を導入し、`brew --version` と `git --version` が通ることを確認します。貸与端末では会社の利用ルールに従ってください。
 
 ```sh
 git clone https://github.com/t0yohei/dotfiles.git ~/dotfiles
@@ -29,6 +29,48 @@ cd ~/dotfiles
 | `.config/mise/config.toml` | `~/.config/mise/config.toml` |
 
 `ZDOTDIR`、`XDG_CONFIG_HOME`、`MISE_CONFIG_DIR` を指定している場合は、その設定に合わせてリンクを作成します。
+
+## AIエージェントの共通設定を導入する（任意）
+
+通常の `./install.sh` ではAIエージェントの設定は変わりません。指示やSkillsを別のGitHubリポジトリで管理している場合は、Python 3.9以上を用意し、必要に応じてGitの認証を済ませてください。
+
+### 取得先を指定する
+
+指定したリポジトリの `main` にある `scripts/install.sh` と `scripts/doctor.sh` を順に実行します。事前に両方の内容を確認し、信頼できる取得先だけを指定してください。導入先は `~/.agents/AGENTS.md` を想定しています。
+
+`OWNER/REPO` を実際の所有者名とリポジトリ名に置き換えます。URLやトークンは指定しません。毎回同じ取得先を使う場合は、`export` の行を `~/.zshrc.local` に書いておけます。
+
+```sh
+cd ~/dotfiles
+export AGENT_SKILLS_REPO='OWNER/REPO'
+./scripts/setup-agents.sh
+```
+
+初回は `~/repos/src/github.com/$AGENT_SKILLS_REPO` に取得します。リンク先になるため、このディレクトリは残してください。再実行時は自動更新しません。取得元が異なる場合や、作業ツリーに変更がある場合、ローカルの `main` が手元の `origin/main` と一致しない場合は停止します。
+
+### 端末固有の指示を反映する
+
+取得先のインストーラーが `AGENTS.local.md` に対応している場合は、初回の導入後に次のファイルを編集します。テンプレートがあれば、既存ファイルを上書きせずにコピーします。
+
+```sh
+template="$HOME/repos/src/github.com/$AGENT_SKILLS_REPO/AGENTS.local.example.md"
+if [ -f "$template" ] && [ ! -e "$HOME/.agents/AGENTS.local.md" ]; then
+  cp -n "$template" "$HOME/.agents/AGENTS.local.md"
+fi
+${EDITOR:-vi} "$HOME/.agents/AGENTS.local.md"
+```
+
+禁止事項や事前に読む手順書の場所を記入し、`./scripts/setup-agents.sh` を再実行します。認証情報は記入しないでください。指示は共通の `AGENTS.md` を参照する全プロファイルに適用されます。
+
+### 追加のCodexプロファイルで使う
+
+再実行時にプロファイルの絶対パスを指定すると、検証後にそのディレクトリの `AGENTS.md` から `~/.agents/AGENTS.md` へのリンクを作ります。端末固有の指示が不要なら初回から指定できます。
+
+```sh
+./scripts/setup-agents.sh "$HOME/.codex-work"
+```
+
+既存のファイルや別のリンクがある場合は上書きせずに停止します。作業を始める前に、指定先の `AGENTS.md` に必要な指示が反映されていることを確認してください。
 
 ## 既存の設定がある場合
 
