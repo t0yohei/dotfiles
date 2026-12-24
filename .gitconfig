@@ -1,0 +1,8 @@
+[alias]
+	st = status
+	co = checkout
+	br = branch
+[init]
+	defaultBranch = main
+[include]
+	path = ~/.gitconfig.local
